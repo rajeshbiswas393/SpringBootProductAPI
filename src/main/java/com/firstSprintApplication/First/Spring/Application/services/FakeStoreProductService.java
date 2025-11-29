@@ -6,6 +6,8 @@ import com.firstSprintApplication.First.Spring.Application.models.Product;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 
 @Service
@@ -23,17 +25,29 @@ public class FakeStoreProductService implements ProductService {
         String url = "https://fakestoreapi.com/products/"+id;
         FakeStoreProductDTO fakeStoreProductDTO = this.restTemplate.getForObject(url, FakeStoreProductDTO.class);
 
-        return convertToProduct(fakeStoreProductDTO);
+        //return convertToProduct(fakeStoreProductDTO);
+       throw new RuntimeException();
     }
 
     @Override
     public List<Product> getAllProducts() {
-        return List.of();
+        String url ="https://fakestoreapi.com/products";
+        FakeStoreProductDTO[] fakeStoreProductDTOList = restTemplate.getForObject(url,FakeStoreProductDTO[].class);
+        List<Product> productList = new ArrayList<>();
+        System.out.print("Before loop");
+        for(FakeStoreProductDTO fakeStoreProductDTO:fakeStoreProductDTOList)
+        {
+            productList.add(convertToProduct(fakeStoreProductDTO));
+        }
+        return productList;
     }
 
     @Override
     public Product createProduct(Product product) {
-        return null;
+        String url = "https://fakestoreapi.com/products";
+        FakeStoreProductDTO fakeStoreProductDTO = this.convertToDTO(product);
+        fakeStoreProductDTO = this.restTemplate.postForObject(url,fakeStoreProductDTO,FakeStoreProductDTO.class);
+        return convertToProduct(fakeStoreProductDTO);
     }
 
     @Override
@@ -63,8 +77,32 @@ public class FakeStoreProductService implements ProductService {
         category.setTitle(dto.getCategory());
 
         product.setCategory(category);
+        product.setImage(dto.getImage());
 
         return product;
+    }
+
+    public FakeStoreProductDTO convertToDTO(Product product) {
+        if (product == null) {
+            return null;
+        }
+
+        FakeStoreProductDTO dto = new FakeStoreProductDTO();
+        dto.setId(product.getId());
+        dto.setTitle(product.getTitle());
+        dto.setPrice(product.getPrice());
+        dto.setCategory(product.getCategory() != null ? product.getCategory().toString() : null);
+        dto.setDescription(product.getDescription());
+        dto.setImage(product.getImage());
+
+        return dto;
+    }
+
+    public List<Product> findByCategoryId(long id){
+        return new ArrayList<>();
+    }
+    public List<Category> getAllCatagories(){
+        return new ArrayList<>();
     }
 
 }
