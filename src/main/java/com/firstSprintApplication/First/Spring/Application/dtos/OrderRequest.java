@@ -8,4 +8,6 @@ public class OrderRequest {
     private Long userId;
     private Double amount;
     private String idempotencyKey;
+    private String reasonOfFailure;
+    private String status;
 }
